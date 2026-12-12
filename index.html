@@ -133,12 +133,14 @@ textarea{width:100%;min-height:84px;resize:vertical}
 .dress-choice.on{border-color:var(--accent);background:var(--gold-soft)}
 .dress-choice img{display:block;width:100%;height:94px;object-fit:cover;border-radius:7px;background:#ddd}
 .dress-choice span{display:block;font-size:12px;font-weight:600;margin-top:5px;text-align:center}
-.skin-swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
-.skin-swatch{width:34px;height:34px;border:2px solid var(--line);border-radius:50%;padding:0}
-.skin-swatch.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
-.hair-preview,.shoe-preview{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--card)}
-.hair-preview::before{content:"";width:32px;height:32px;border-radius:50%;border:8px solid var(--muted);border-left-color:transparent;border-right-color:transparent}
-.shoe-preview::before{content:"";width:38px;height:18px;border-radius:70% 20% 20% 20%;border:2px solid var(--gold);transform:rotate(-8deg)}
+.skin-gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+.skin-choice{border:2px solid var(--line);background:var(--card);border-radius:9px;padding:3px;overflow:hidden}
+.skin-choice.on{border-color:var(--accent);background:var(--gold-soft)}
+.skin-choice img{display:block;width:100%;height:58px;object-fit:cover;object-position:center 25%;border-radius:6px;background:#ddd}
+.skin-choice span{display:block;font-size:10px;text-align:center;margin-top:3px}
+.swatch-gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:4px 0 10px}
+.color-choice{width:100%;aspect-ratio:1;border:2px solid var(--line);border-radius:50%;padding:0}
+.color-choice.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
 .avatar .hair{font-size:34px;line-height:1}
 .avatar .face{font-size:52px;line-height:1}
 .dress-shape{width:72px;height:76px;background:var(--robe);clip-path:polygon(35% 0,65% 0,72% 42%,100% 100%,0 100%,28% 42%);filter:drop-shadow(0 3px 3px #0002)}
@@ -223,8 +225,24 @@ const DRESSES=[
  ["satin","Robe satinée","https://images.unsplash.com/photo-1568252542512-9fe8fe9c87bb?auto=format&fit=crop&w=700&q=82"],
  ["princess","Robe princesse","https://images.unsplash.com/photo-1566479179817-c0fab43d3b5e?auto=format&fit=crop&w=700&q=82"]
 ];
-const HAIR=[["curly","Bouclés"],["waves","Ondulés"],["blonde","Lisses blonds"],["updo","Chignon"]];
-const SKINS=["#f1c7a5","#dca77c","#c99068","#a66a45","#70422d"];
+const HAIR=[
+ ["curly","Bouclés","https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=320&h=220&q=78"],
+ ["waves","Ondulés","https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=320&h=220&q=78"],
+ ["blonde","Lisses blonds","https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=320&h=220&q=78"],
+ ["updo","Chignon","https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=320&h=220&q=78"]
+];
+const SKINS=[
+ ["#f1c7a5","Porcelaine","https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=220&h=180&q=75"],
+ ["#dca77c","Doré","https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=220&h=180&q=75"],
+ ["#c99068","Miel","https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=220&h=180&q=75"],
+ ["#a66a45","Caramel","https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=220&h=180&q=75"],
+ ["#70422d","Ébène","https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=220&h=180&q=75"]
+];
+const SHOES=[
+ ["Escarpins","https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=320&h=220&q=78"],
+ ["Sandales","https://images.unsplash.com/photo-1562273138-f46be4ebdf33?auto=format&fit=crop&w=320&h=220&q=78"],
+ ["Ballerines","https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=320&h=220&q=78"]
+];
 const COLORS=[["#8c1d40","Bordeaux"],["#153e75","Bleu royal"],["#16836e","Émeraude"],["#d4af37","Or"],["#6d438b","Violet"],["#101014","Noir"]];
 const BINGO=["Larmes de joie","Blague de JP","Robe à strass","« Rêve d'enfant »","Nom de région raté","Faux pas sur scène","« Ma famille »","« Paix dans le monde »",
  "Outre-mer dans le top 5","« Ma belle région »","Pluie de confettis","Défilé maillot de bain","Tableau mode d'époque","Message Miss sortante","Cause, engagement","Évelyne Dhéliat parle",
@@ -535,23 +553,29 @@ function vStyle(){
   const safeColor=COLORS.some(([color])=>color===look.color)?look.color:LOOK_DEFAULT.color;
   const hair=HAIR.find(([key])=>key===look.hair)||HAIR[0];
   const dress=DRESSES.find(([key])=>key===look.dress)||DRESSES[0];
-  const skin=SKINS.includes(look.skin)?look.skin:SKINS[2];
-  const shoes=["Escarpins","Sandales","Ballerines"].includes(look.shoes)?look.shoes:"Escarpins";
+  const skin=SKINS.find(([color])=>color===look.skin)||SKINS[2];
+  const shoes=SHOES.find(([label])=>label===look.shoes)||SHOES[0];
   const dressChoices=DRESSES.map(([key,label,url])=>`<button class="dress-choice ${dress[0]===key?"on":""}" data-act="dressChoice" data-key="${key}" aria-label="${esc(label)}">
       <img src="${url}" alt="${esc(label)}" loading="lazy"><span>${esc(label)}</span></button>`).join("");
-  const skinChoices=SKINS.map((color,i)=>`<button class="skin-swatch ${skin===color?"on":""}" style="background:${color}" data-act="look" data-key="skin" data-value="${color}" aria-label="Teint ${i+1}"></button>`).join("");
-  return `${banner()}<h2>Crée ta Miss</h2><p class="hint">Choisis une vraie photo de robe, puis ajuste sa couleur, son teint, ses coiffures et ses chaussures. Ton look est enregistré dans la salle.</p>
+  const hairChoices=HAIR.map(([key,label,url])=>`<button class="dress-choice ${hair[0]===key?"on":""}" data-act="lookPhoto" data-key="hair" data-value="${key}" aria-label="${esc(label)}">
+      <img src="${url}" alt="Exemple de coiffure ${esc(label)}" loading="lazy"><span>${esc(label)}</span></button>`).join("");
+  const skinChoices=SKINS.map(([color,label,url])=>`<button class="dress-choice skin-choice ${skin[0]===color?"on":""}" data-act="lookPhoto" data-key="skin" data-value="${color}" aria-label="Teint ${esc(label)}">
+      <img src="${url}" alt="Exemple de teint ${esc(label)}" loading="lazy"><span>${esc(label)}</span></button>`).join("");
+  const shoeChoices=SHOES.map(([label,url])=>`<button class="dress-choice ${shoes[0]===label?"on":""}" data-act="lookPhoto" data-key="shoes" data-value="${label}" aria-label="${esc(label)}">
+      <img src="${url}" alt="Exemple de chaussures ${esc(label)}" loading="lazy"><span>${esc(label)}</span></button>`).join("");
+  const colorChoices=COLORS.map(([color,label])=>`<button class="color-choice ${safeColor===color?"on":""}" style="background:${color}" data-act="lookPhoto" data-key="color" data-value="${color}" aria-label="${esc(label)}" title="${esc(label)}"></button>`).join("");
+  return `${banner()}<h2>Crée ta Miss</h2><p class="hint">Choisis en photo la robe, la coiffure, le teint et les chaussures, puis ajoute une couleur à ta tenue. Chaque option est illustrée et ton look est enregistré dans la salle.</p>
     <div class="card atelier"><div class="avatar" aria-label="Aperçu de ta Miss">
       <img class="avatar-photo" src="${dress[2]}" alt="${esc(dress[1])}" style="border:5px solid ${safeColor};box-shadow:inset 0 0 0 1000px ${skin}22">
-      <span class="avatar-name">${esc(ME.name)} · ${esc(shoes)} · ${esc(hair[1])}</span></div>
+      <span class="avatar-name">${esc(ME.name)} · ${esc(shoes[0])} · ${esc(hair[1])} · ${esc(skin[1])}</span></div>
       <div class="style-controls">
        <label>Robe
         <div class="dress-gallery">${dressChoices}</div>
        </label>
-       <label>Couleur<select data-act="look" data-key="color">${COLORS.map(([color,label])=>`<option value="${color}" ${safeColor===color?"selected":""}>${label}</option>`).join("")}</select></label>
-       <label>Teint<div class="skin-swatches">${skinChoices}</div></label>
-       <label>Coiffure<div class="hair-preview"><select data-act="look" data-key="hair">${HAIR.map(([key,label])=>`<option value="${key}" ${hair[0]===key?"selected":""}>${label}</option>`).join("")}</select></div></label>
-       <label>Chaussures<div class="shoe-preview"><select data-act="look" data-key="shoes">${["Escarpins","Sandales","Ballerines"].map(label=>`<option value="${label}" ${shoes===label?"selected":""}>${label}</option>`).join("")}</select></div></label>
+       <label>Coiffure<div class="dress-gallery">${hairChoices}</div></label>
+       <label>Teint<div class="skin-gallery">${skinChoices}</div></label>
+       <label>Chaussures<div class="dress-gallery">${shoeChoices}</div></label>
+       <label>Couleur de la tenue<div class="swatch-gallery">${colorChoices}</div></label>
       </div></div>`;
 }
 function vMiss(){
@@ -661,7 +685,7 @@ document.addEventListener("click",e=>{
     ME.look.dress=b.dataset.key;
     saveMe();return render();
   }
-  if(a==="look"){
+  if(a==="look"||a==="lookPhoto"){
     ME.look=ME.look||{...LOOK_DEFAULT};
     ME.look[b.dataset.key]=b.dataset.value;
     saveMe();return render();
