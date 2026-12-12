@@ -82,7 +82,7 @@ input[type=text]{flex:1;min-width:0;background:var(--card);color:var(--fg);borde
 .reveal b{font-size:14px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:5;
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
 nav button{border:0;background:transparent;border-radius:10px;padding:10px 2px;font-size:12.5px;font-weight:600;color:var(--muted)}
 nav button.on{background:var(--gold-soft);color:var(--accent)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);
@@ -111,6 +111,35 @@ nav button.on{background:var(--gold-soft);color:var(--accent)}
 .cc span{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .cc[hidden]{display:none}
 .clist{display:grid;gap:8px}
+.reactions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.reaction{font-size:24px;padding:8px 14px}
+.feed{display:grid;gap:6px;max-height:230px;overflow:auto;margin-top:10px}
+.feed-item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.feed-item b{font-size:13px}
+.feed-item .emoji{font-size:22px}
+.jury-list{display:grid;gap:7px;margin-top:12px}
+.jury-row{display:grid;grid-template-columns:minmax(0,1fr) 90px 70px;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.jury-row b,.jury-row span{display:block;overflow-wrap:anywhere}
+.jury-row span{font-size:12px;color:var(--muted)}
+select,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
+textarea{width:100%;min-height:84px;resize:vertical}
+.score-average{font-weight:600;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.atelier{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+.avatar{display:grid;place-items:center;gap:2px;min-height:190px;background:var(--gold-soft);border-radius:16px;padding:12px}
+.avatar .hair{font-size:34px;line-height:1}
+.avatar .face{font-size:52px;line-height:1}
+.dress-shape{width:72px;height:76px;background:var(--robe);clip-path:polygon(35% 0,65% 0,72% 42%,100% 100%,0 100%,28% 42%);filter:drop-shadow(0 3px 3px #0002)}
+.dress-shape.mermaid{clip-path:polygon(35% 0,65% 0,72% 50%,62% 78%,100% 100%,0 100%,38% 78%,28% 50%)}
+.dress-shape.satin{clip-path:polygon(38% 0,62% 0,68% 32%,86% 100%,14% 100%,32% 32%)}
+.dress-shape.princess{clip-path:polygon(36% 0,64% 0,72% 34%,100% 100%,0 100%,28% 34%)}
+.avatar .shoe{font-size:24px;line-height:1}
+.avatar .shoe{font-size:24px;line-height:1}
+.style-controls{display:grid;gap:8px}
+.style-controls label{font-size:12px;color:var(--muted);font-weight:600}
+.style-controls select{width:100%;margin-top:3px}
+.rage{display:inline-block;background:var(--gold-soft);border:1px solid var(--gold);border-radius:999px;padding:4px 9px;font-size:12px}
+.share-canvas{position:fixed;left:-9999px;top:0}
+@media(max-width:420px){.atelier{grid-template-columns:110px minmax(0,1fr)}.avatar{min-height:160px;padding:8px}.avatar .face{font-size:42px}.dress-shape{width:58px;height:62px}.jury-row{grid-template-columns:minmax(0,1fr) 80px 55px;padding:7px}}
 @media (prefers-reduced-motion:no-preference){.cand,.chip,.btn,.bc,.opt{transition:background .15s,border-color .15s}}
 </style>
 </head>
@@ -170,8 +199,15 @@ const BONUS=[
  ["b4","Miss Île-de-France est dans le top 5."],
  ["b5","Jean-Pierre Foucault se trompe dans un nom ou une région."]
 ];
-const PTS={t12:1,t5:2,exact:3,winner:5,bonus:2};
+const PTS={t12:1,t5:2,exact:3,winner:5,bonus:2,repick:1,repickExact:1,repickWinner:2};
 const BINGOPTS=[5,3,1];
+const REACTIONS=["🔥","😭","👑","😬"];
+const GAGE_DEFAULTS=["10 minutes de papouilles, avec l'accord de la personne concernée"];
+const LOOK_DEFAULT={skin:"👩🏻",hair:"curly",dress:"gala",color:"#8c1d40",shoes:"👠"};
+const DRESSES=[["gala","Robe de gala"],["mermaid","Robe sirène"],["satin","Robe satinée"],["princess","Robe princesse"]];
+const HAIR=[["curly","🦱","Bouclés"],["waves","〰️","Ondulés"],["blonde","💇🏼‍♀️","Blonds"],["updo","👸🏻","Chignon"]];
+const SKINS=["👩🏻","👩🏼","👩🏽","👩🏾","👩🏿"];
+const COLORS=[["#8c1d40","Bordeaux"],["#153e75","Bleu royal"],["#16836e","Émeraude"],["#d4af37","Or"],["#6d438b","Violet"],["#101014","Noir"]];
 const BINGO=["Larmes de joie","Blague de JP","Robe à strass","« Rêve d'enfant »","Nom de région raté","Faux pas sur scène","« Ma famille »","« Paix dans le monde »",
  "Outre-mer dans le top 5","« Ma belle région »","Pluie de confettis","Défilé maillot de bain","Tableau mode d'époque","Message Miss sortante","Cause, engagement","Évelyne Dhéliat parle",
  "Trou de mémoire","Rétrospective 40 ans","Couronne posée","Fou rire","« Voilà ! » en boucle","Danse en groupe","Suspense interminable","Ovation du jury"];
@@ -195,9 +231,10 @@ const HOST="https://ntfy.sh/";
 /* ---------- state ---------- */
 let CODE=null,topic=null,uid=null,status="noroom",confirmed=false;
 let ME=null,PLAYERS={},ROOM=defRoom();
-let view="salle",game="bingo",cq="";
-function defRoom(){return{locked:false,ts:0,results:{top12:[],top5:[],bonus:{}}}}
-function defMe(name){return{name,ts:0,top12:[],top5:[],bonus:{},quiz:{},marks:[],bingoAt:null,fav:[],moments:{}}}
+let view="salle",game="bingo",cq="",REACTION_FEED=[],reactionTimer=null,lastReactionAt=0;
+function defRoom(){return{locked:false,ts:0,results:{top12:[],top5:[],bonus:{}},gages:GAGE_DEFAULTS.slice(),gageResult:null}}
+function defMe(name){return{name,ts:0,top12:[],top5:[],repick:[],bonus:{},quiz:{},marks:[],bingoAt:null,fav:[],moments:{},ratings:{},bet:{id:"",stake:1},look:{...LOOK_DEFAULT}}}
+function normalizeMe(data){const me=Object.assign(defMe(data.name||"Joueur"),data);me.look=Object.assign({...LOOK_DEFAULT},me.look||{});me.bet=Object.assign({id:"",stake:1},me.bet||{});return me}
 const clone=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -228,22 +265,31 @@ function handle(o){
     if(!cur||(o.d.ts||0)>=(cur.ts||0))PLAYERS[o.id]=o.d;
     if(o.id===uid&&!ME)ME=Object.assign(defMe(o.d.name||"Joueur"),clone(o.d));
   }else if(o.t==="r"&&o.d){
-    if((o.d.ts||0)>=(ROOM.ts||0))ROOM={locked:!!o.d.locked,ts:o.d.ts||0,results:Object.assign({top12:[],top5:[],bonus:{}},o.d.results||{})};
+    if((o.d.ts||0)>=(ROOM.ts||0))ROOM=Object.assign(defRoom(),o.d,{locked:!!o.d.locked,ts:o.d.ts||0,results:Object.assign({top12:[],top5:[],bonus:{}},o.d.results||{}),gages:Array.isArray(o.d.gages)?o.d.gages:GAGE_DEFAULTS.slice()});
+  }else if(o.t==="e"&&o.id&&REACTIONS.includes(o.emoji)){
+    REACTION_FEED.push({id:o.id,name:String(o.name||"Joueur").slice(0,20),emoji:o.emoji,ts:Number(o.ts)||Date.now()});
+    REACTION_FEED=REACTION_FEED.filter(x=>Date.now()-x.ts<20000).slice(-24);
   }
 }
 function afterConfirm(){
   confirmed=true;
   if(!ME){
     let st=null;try{st=JSON.parse(lsGet("pmf-me-"+CODE))}catch(e){}
-    if(st&&st.name){ME=Object.assign(defMe(st.name),st);saveMe()}
+    if(st&&st.name){ME=normalizeMe(st);saveMe()}
     else{const sn=lsGet("pmf-name");if(sn){ME=defMe(sn);saveMe()}}
-  }else saveMe();
+  }else ME=normalizeMe(ME);
+  if(ME)saveMe();
   render();
 }
 function connect(){
   status="connecting";render();
   topic="pmf27-"+CODE;
   const es=new EventSource(HOST+topic+"/sse?since=all");
+  if(!reactionTimer)reactionTimer=setInterval(()=>{
+    const before=REACTION_FEED.length;
+    REACTION_FEED=REACTION_FEED.filter(x=>Date.now()-x.ts<20000);
+    if(view==="live"&&before!==REACTION_FEED.length)render();
+  },2000);
   let opened=false;
   const failTimer=setTimeout(()=>{if(!opened){status="nodb";render()}},9000);
   es.onopen=()=>{
@@ -274,7 +320,35 @@ function scorePronos(k){
   BONUS.forEach(([q])=>{if(typeof r.bonus[q]==="boolean"&&(k.bonus||{})[q]===r.bonus[q])d+=PTS.bonus});
   return a+b+c+d;
 }
+function scoreRepick(k){
+  if(ROOM.results.top12.length!==12||!ROOM.results.top5.length)return 0;
+  let score=0;
+  ROOM.results.top5.forEach((id,i)=>{
+    if((k.repick||[]).includes(id))score+=PTS.repick;
+    if((k.repick||[])[i]===id){score+=PTS.repickExact;if(i===0)score+=PTS.repickWinner}
+  });
+  return score;
+}
+function scoreBet(k){
+  const bet=k.bet||{},stake=Math.max(0,Math.min(5,Number(bet.stake)||0));
+  if(!bet.id||!stake||!ROOM.results.top5.length)return 0;
+  return ROOM.results.top5[0]===bet.id?stake*2:-stake;
+}
 function quizPts(k){let n=0;QUIZ.forEach((q,i)=>{if((k.quiz||{})[i]===q[2])n++});return n}
+function juryAverages(){
+  const totals={};
+  Object.values(everyone()).forEach(p=>Object.entries(p.ratings||{}).forEach(([id,value])=>{
+    const n=Number(value);if(BY[id]&&n>=1&&n<=10){totals[id]=totals[id]||{sum:0,count:0};totals[id].sum+=n;totals[id].count++}
+  }));
+  return Object.fromEntries(Object.entries(totals).map(([id,v])=>[id,{...v,average:v.sum/v.count}]));
+}
+function leaderboardRows(){
+  const br=bingoRank(everyone());
+  return Object.entries(everyone()).map(([id,p])=>{
+    const a=scorePronos(p),q=quizPts(p),b=br[id]||0,repick=scoreRepick(p),bet=scoreBet(p);
+    return{id,p,a,q,b,repick,bet,total:a+q+b+repick+bet};
+  }).sort((x,y)=>y.total-x.total||x.p.name.localeCompare(y.p.name));
+}
 
 /* ---------- bingo ---------- */
 function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
@@ -308,6 +382,19 @@ function picker(scope,lock){
     <div class="slots">${slots}</div><div class="chips">${avail}</div>
     <h2>Paris bonus</h2><div class="bonus">${bonus}</div>`;
 }
+function repickPicker(){
+  if(ROOM.results.top12.length!==12)return `<div class="card" style="margin-top:18px"><b>Repêchage</b><p class="hint" style="margin:6px 0 0">Le top 5 de repêchage s'ouvrira après l'annonce des 12 demi-finalistes.</p></div>`;
+  const choices=ROOM.results.top12.filter(id=>BY[id]);
+  const slots=RANKS.map((rank,i)=>{
+    const id=(ME.repick||[])[i];
+    return id?`<button class="slot full" data-act="rmrepick" data-i="${i}"><span class="rk">${rank}</span><span class="who"><b>${esc(BY[id][1])}</b> · ${esc(BY[id][2])}</span><span class="x">retirer</span></button>`
+      :`<div class="slot"><span class="rk">${rank}</span><span class="who" style="color:var(--muted)">à choisir</span></div>`;
+  }).join("");
+  const available=choices.filter(id=>!(ME.repick||[]).includes(id)).map(id=>`<button class="chip" data-act="addrepick" data-id="${id}">${esc(BY[id][1])}</button>`).join("");
+  return `<div class="card" style="margin-top:18px"><h2 style="margin-top:0">Repêchage : nouveau top 5</h2>
+    <p class="hint">Les 12 annoncées sont confirmées. Tout le monde peut refaire son pronostic parmi elles, même si son premier top 12 était faux. Ce top 5 rapporte moins de points.</p>
+    <div class="slots">${slots}</div><div class="chips">${available}</div></div>`;
+}
 
 /* ---------- views ---------- */
 function banner(){
@@ -325,12 +412,12 @@ function vJoin(){
   <form id="joinf" class="row"><input type="text" id="pname" maxlength="20" placeholder="Ton prénom" autocomplete="off" value="${esc(lsGet("pmf-name")||"")}"><button class="btn" type="submit">Entrer</button></form>`;
 }
 function vSalle(){
-  const all=everyone(),br=bingoRank(all);
-  const rows=Object.entries(all).map(([id,p])=>{const a=scorePronos(p),q=quizPts(p),b=br[id]||0;return{id,p,a,q,b,total:a+q+b}}).sort((x,y)=>y.total-x.total||x.p.name.localeCompare(y.p.name));
+  const rows=leaderboardRows();
   const top=rows[0]?rows[0].total:0;
   const board=rows.map((r,i)=>`<div class="rank ${top>0&&r.total===top?"first":""}"><div class="pos">${i+1}</div>
     <div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(r.p.name)}${r.id===uid?" (toi)":""}</b>
-    <div class="parts"><span>Pronos : ${r.a}</span><span>Quiz : ${r.q}</span><span>Bingo : ${r.b}</span></div></div>
+    <div class="parts"><span>Pronos : ${r.a}</span><span>Repêchage : ${r.repick}</span><span>Quiz : ${r.q}</span><span>Bingo : ${r.b}</span><span>Pari : ${r.bet>0?"+":""}${r.bet}</span></div>
+    ${ROOM.gageResult&&ROOM.gageResult.id===r.id?`<span class="rage">Gage : ${esc(ROOM.gageResult.gage)}</span>`:""}</div>
     <div class="pts">${r.total}<small> pts</small></div></div>`).join("");
   const win=ROOM.results.top5[0]?`<div class="card" style="margin-top:12px"><span class="sub">Miss France 2027</span><div style="font-family:var(--display);font-size:1.4rem">${esc(BY[ROOM.results.top5[0]][2])}</div><div class="sub">Miss ${esc(BY[ROOM.results.top5[0]][1])}</div></div>`:"";
   let reveal="";
@@ -340,28 +427,48 @@ function vSalle(){
   }else{reveal=`<p class="hint" style="margin-top:14px">Les pronos des autres s'affichent ici dès que la salle est verrouillée.</p>`}
   const url=location.href.split("#")[0]+"#"+CODE;
   return `${banner()}<h2>La salle <span class="count">${rows.length} joueur${rows.length>1?"s":""}</span></h2>
-  <p class="hint">Classement général : pronos, quiz et bingo. Il se met à jour en direct sur tous les téléphones.</p>
+  <p class="hint">Classement général : pronos, repêchage, quiz, bingo et paris. Il se met à jour en direct sur tous les téléphones.</p>
   ${win}<div class="board">${board}</div>
   <div class="lock card"><div>${ROOM.locked?'<span class="warn">Pronos verrouillés</span>':"Pronos ouverts"}<div class="sub">${ROOM.locked?"Plus personne ne peut changer ses pronos.":"Verrouillez avant 21h10, quand tout le monde est prêt."}</div></div>
   <button class="btn ${ROOM.locked?"ghost":""} small" data-act="lockroom" ${ro()?"disabled":""}>${ROOM.locked?"Déverrouiller":"Verrouiller"}</button></div>
   ${reveal}
+  <div class="row" style="margin-top:14px"><button class="btn small" data-act="shareBoard">Partager le classement en image</button></div>
   <div class="card" style="margin-top:22px"><b>Inviter quelqu'un</b><p class="hint" style="margin:6px 0 10px">Envoie ce lien. Il ouvre directement la salle, sans compte.</p>
     <input type="text" id="lnk" readonly value="${esc(url)}" style="width:100%;margin-bottom:8px">
     <div class="row"><button class="btn small" data-act="copy">Copier le lien</button>${navigator.share?'<button class="btn ghost small" data-act="share">Partager</button>':""}</div></div>
   <div class="card" style="margin-top:12px"><b>Points</b>
-    <ul class="legend"><li>Demi-finaliste trouvée : ${PTS.t12} pt</li><li>Finaliste du top 5 trouvée : ${PTS.t5} pts</li><li>Bon rang exact : +${PTS.exact} pts</li><li>Miss France trouvée : +${PTS.winner} pts en plus</li><li>Pari bonus juste : ${PTS.bonus} pts</li><li>Quiz : 1 pt par bonne réponse</li><li>Bingo : ${BINGOPTS.join(" / ")} pts pour les trois premiers</li></ul></div>
+    <ul class="legend"><li>Demi-finaliste trouvée : ${PTS.t12} pt</li><li>Finaliste du top 5 trouvée : ${PTS.t5} pts</li><li>Bon rang exact : +${PTS.exact} pts</li><li>Miss France trouvée : +${PTS.winner} pts en plus</li><li>Repêchage : ${PTS.repick} pt par candidate, +${PTS.repickExact} par rang exact, +${PTS.repickWinner} pour la gagnante</li><li>Pari gagnant : mise doublée, pari perdu : mise retirée</li><li>Pari bonus juste : ${PTS.bonus} pts</li><li>Quiz : 1 pt par bonne réponse</li><li>Bingo : ${BINGOPTS.join(" / ")} pts pour les trois premiers</li></ul></div>
   <form id="renf" class="row" style="margin-top:14px"><input type="text" id="rname" maxlength="20" value="${esc(ME.name)}" aria-label="Mon prénom"><button class="btn ghost small" type="submit">Renommer</button></form>`;
 }
 function vPicks(){
+  const bet=ME.bet||{id:"",stake:1};
+  const betChoices=C.map(c=>`<option value="${c[0]}" ${bet.id===c[0]?"selected":""}>${esc(c[1])} · ${esc(c[2])}</option>`).join("");
   return `${banner()}<h2>Mes pronos</h2>
    <div class="lock card" style="margin-top:6px"><div>${ROOM.locked?'<span class="warn">Pronos verrouillés</span>':"Pronos ouverts"}<div class="sub">${ROOM.locked?"Ils sont figés pour la soirée.":"Tout est enregistré tout de suite."}</div></div></div>
-   ${picker("p",ROOM.locked||ro())}`;
+   ${picker("p",ROOM.locked||ro())}
+   ${repickPicker()}
+   <div class="card" style="margin-top:18px"><h2 style="margin-top:0">Mise sur ta Miss France</h2>
+    <p class="hint">Choisis une candidate et mise jusqu'à 5 points. Si elle gagne, ta mise est doublée ; sinon, elle est déduite.</p>
+    <div class="row"><select data-act="betId" aria-label="Candidate sur laquelle miser" ${ROOM.locked||ro()?"disabled":""}><option value="">Choisir ma Miss</option>${betChoices}</select>
+    <select data-act="betStake" aria-label="Mise en points" ${ROOM.locked||ro()?"disabled":""}>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(bet.stake)===n?"selected":""}>${n} point${n>1?"s":""}</option>`).join("")}</select></div>
+    ${bet.id&&ROOM.results.top5.length?`<p class="hint" style="margin-top:10px">Résultat du pari : ${scoreBet(ME)>0?`+${scoreBet(ME)} points`:`${scoreBet(ME)} point${scoreBet(ME)<-1?"s":""}`}</p>`:""}</div>`;
 }
 function vLive(){
-  return `${banner()}<h2>Résultats en direct</h2><p class="hint">Une seule personne saisit ici ce que dit Jean-Pierre Foucault, pour éviter les doublons. Tout le monde voit le classement bouger.</p>${picker("r",ro())}`;
+  const reactions=REACTION_FEED.slice().reverse().map(x=>`<div class="feed-item"><b>${esc(x.name)}</b><span class="emoji">${x.emoji}</span><span class="sub">${hhmmss(x.ts)}</span></div>`).join("");
+  const gages=(ROOM.gages||GAGE_DEFAULTS).join("\n");
+  const gageResult=ROOM.gageResult?`<p class="hint" style="margin-top:10px"><b>${esc(ROOM.gageResult.name)}</b> a tiré le gage : <span class="rage">${esc(ROOM.gageResult.gage)}</span></p>`:"";
+  const finalReady=ROOM.results.top5.length>=5;
+  return `${banner()}<h2>Réactions en direct</h2><p class="hint">Envoie un emoji au salon : il apparaîtra quelques secondes sur les téléphones des autres.</p>
+    <div class="reactions">${REACTIONS.map(emoji=>`<button class="chip reaction" data-act="react" data-emoji="${emoji}" aria-label="Réagir ${emoji}" ${ro()?"disabled":""}>${emoji}</button>`).join("")}</div>
+    <div class="feed" aria-live="polite">${reactions||'<p class="hint">Les réactions de la salle apparaîtront ici.</p>'}</div>
+    <h2>Résultats en direct</h2><p class="hint">Saisis ici les 12 demi-finalistes, puis le top 5 annoncé, pour ouvrir le repêchage.</p>${picker("r",ro())}
+    <div class="card" style="margin-top:18px"><h2 style="margin-top:0">Gages du dernier</h2><p class="hint">Un gage est tiré au sort quand le top 5 final est saisi. Choisissez vos gages, un par ligne. Le gage par défaut est une séance de papouilles avec accord explicite.</p>
+    <textarea id="gages" aria-label="Liste des gages">${esc(gages)}</textarea><button class="btn ghost small" data-act="saveGages" ${ro()?"disabled":""} style="margin-top:8px">Enregistrer les gages</button>
+    ${finalReady&&!ROOM.gageResult?`<button class="btn small" data-act="drawGage" ${ro()?"disabled":""} style="margin:8px 0 0 6px">Tirer le gage du dernier</button>`:""}
+    ${gageResult}${finalReady?"":'<p class="hint" style="margin-top:8px">Le tirage sera disponible quand les cinq places finales seront saisies.</p>'}</div>`;
 }
 function vGames(){
-  const tabs=[["bingo","Bingo"],["quiz","Quiz"],["compt","Compteurs"]].map(([k,l])=>`<button class="chip ${game===k?"on":""}" data-act="game" data-g="${k}">${l}</button>`).join("");
+  const tabs=[["bingo","Bingo"],["quiz","Quiz"],["compt","Compteurs"],["jury","Jury maison"]].map(([k,l])=>`<button class="chip ${game===k?"on":""}" data-act="game" data-g="${k}">${l}</button>`).join("");
   let body="";
   if(game==="bingo"){
     const cells=card(uid),marks=new Set(ME.marks||[]);marks.add(12);
@@ -381,13 +488,48 @@ function vGames(){
         let cls="";if(a!==undefined){if(j===q[2])cls="good";else if(j===a)cls="bad"}
         return `<button class="opt ${cls}" data-act="qa" data-q="${i}" data-o="${j}" ${a!==undefined||ro()?"disabled":""}>${esc(o)}</button>`}).join("")}</div>`}).join("");
     body=`<h2>Quiz Miss France <span class="count">${quizPts(ME)}/${QUIZ.length}</span></h2><p class="hint">Une seule réponse par question, la bonne s'affiche tout de suite. 1 point par bonne réponse.</p>${qs}`;
-  }else{
+  }else if(game==="compt"){
     const all=everyone();
     const rows=MOMENTS.map(([k,l])=>{const mine=(ME.moments||{})[k]||0;const tot=Object.values(all).reduce((s,p)=>s+((p.moments||{})[k]||0),0);
       return `<div class="mom"><button class="tap" data-act="mom" data-k="${k}" ${ro()?"disabled":""}><b>${esc(l)}</b><span class="sub">Touche à chaque fois</span></button><div class="tot">${tot}<small>moi : ${mine}</small></div></div>`}).join("");
     body=`<h2>Compteurs de la soirée</h2><p class="hint">Chacun compte de son côté, le total de la salle s'additionne.</p>${rows}`;
+  }else{
+    const averages=juryAverages();
+    const order=Object.entries(averages).sort((a,b)=>b[1].average-a[1].average).map(([id])=>id);
+    const rows=C.map(c=>{
+      const rating=(ME.ratings||{})[c[0]],average=averages[c[0]]?.average;
+      return `<div class="jury-row"><div><b>${esc(c[1])}</b><span>${esc(c[2])}</span></div>
+        <select data-act="rating" data-id="${c[0]}" aria-label="Ta note pour ${esc(c[1])}" ${ro()?"disabled":""}>
+        <option value="">Note</option>${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${Number(rating)===n?"selected":""}>${n}/10</option>`).join("")}</select>
+        <span class="score-average">${average?average.toFixed(1):"—"}<small class="sub"> · ${averages[c[0]]?.count||0}</small></span></div>`;
+    }).join("");
+    const actual=ROOM.results.top5||[];
+    const compare=actual.length?`<div class="card" style="margin-top:14px"><b>Comparaison avec le résultat réel</b>
+      <p class="hint" style="margin-top:5px">Classement du top 5 annoncé et moyenne de la salle. Les candidates non encore saisies apparaîtront à mesure des annonces.</p>
+      <ol class="legend">${actual.map((id,i)=>`<li>${RANKS[i]} : ${BY[id]?`${esc(BY[id][2])} (${esc(BY[id][1])})`:"—"} · moyenne ${averages[id]?averages[id].average.toFixed(1)+"/10":"pas encore notée"} · classement maison ${order.indexOf(id)>=0?order.indexOf(id)+1:"—"}</li>`).join("")}</ol></div>`:"";
+    body=`<h2>Note du jury maison</h2><p class="hint">Note chaque candidate sur 10 pendant son défilé. La moyenne de la salle est calculée en direct ; le classement réel se compare ici dès qu'il est saisi dans l'onglet Direct.</p>
+      <div class="jury-list">${rows}</div>${compare}`;
   }
   return `${banner()}<h2 style="margin-top:14px">Jeux pour les pubs</h2><div class="chips">${tabs}</div>${body}`;
+}
+function vStyle(){
+  const look=ME.look||LOOK_DEFAULT;
+  const safeColor=COLORS.some(([color])=>color===look.color)?look.color:LOOK_DEFAULT.color;
+  const hair=HAIR.find(([key])=>key===look.hair)||HAIR[0];
+  const dress=DRESSES.find(([key])=>key===look.dress)||DRESSES[0];
+  const skin=SKINS.includes(look.skin)?look.skin:SKINS[0];
+  const shoes=["👠","👡","🥿"].includes(look.shoes)?look.shoes:"👠";
+  return `${banner()}<h2>Crée ta Miss</h2><p class="hint">Compose ton avatar : choisis sa robe, sa couleur, ses chaussures, sa coiffure et son teint. Ton look est enregistré dans la salle.</p>
+    <div class="card atelier"><div class="avatar" aria-label="Aperçu de ta Miss">
+      <div class="hair" aria-label="${hair[2]}">${hair[1]}</div><div class="face">${skin}</div><div class="dress-shape ${dress[0]}" style="--robe:${safeColor}" title="${dress[1]} · ${COLORS.find(([color])=>color===safeColor)?.[1]}"></div>
+      <div class="shoe">${shoes}</div><span class="sub">${esc(ME.name)}</span></div>
+      <div class="style-controls">
+       <label>Coiffure<select data-act="look" data-key="hair">${HAIR.map(([key,emoji,label])=>`<option value="${key}" ${look.hair===key?"selected":""}>${emoji} ${label}</option>`).join("")}</select></label>
+       <label>Teint<select data-act="look" data-key="skin">${SKINS.map((emoji,i)=>`<option value="${emoji}" ${skin===emoji?"selected":""}>${emoji} ${["Clair","Clair moyen","Moyen","Foncé moyen","Foncé"][i]}</option>`).join("")}</select></label>
+       <label>Robe<select data-act="look" data-key="dress">${DRESSES.map(([key,label])=>`<option value="${key}" ${dress[0]===key?"selected":""}>${label}</option>`).join("")}</select></label>
+       <label>Couleur<select data-act="look" data-key="color">${COLORS.map(([color,label])=>`<option value="${color}" ${safeColor===color?"selected":""}>${label}</option>`).join("")}</select></label>
+       <label>Chaussures<select data-act="look" data-key="shoes">${[["👠","Escarpins"],["👡","Sandales"],["🥿","Ballerines"]].map(([emoji,label])=>`<option value="${emoji}" ${shoes===emoji?"selected":""}>${emoji} ${label}</option>`).join("")}</select></label>
+      </div></div>`;
 }
 function vMiss(){
   const all=everyone(),cnt={};
@@ -403,17 +545,17 @@ function vMiss(){
 }
 function render(){
   const a=document.activeElement;
-  if(a&&a.tagName==="INPUT"&&!a.readOnly)return;
+  if(a&&["INPUT","TEXTAREA"].includes(a.tagName)&&!a.readOnly)return;
   let v;
   if(status==="noroom")v=vRoom();
   else if(status==="connecting")v=`<div class="empty">Connexion à la salle…</div>`;
   else if(status==="nodb")v=banner()+`<div class="empty">Impossible de rejoindre la salle.</div>`;
   else if(!confirmed)v=`<div class="empty">Chargement de la salle…</div>`;
   else if(!ME)v=vJoin();
-  else v={salle:vSalle,picks:vPicks,live:vLive,games:vGames,miss:vMiss}[view]();
+  else v={salle:vSalle,picks:vPicks,live:vLive,games:vGames,miss:vMiss,style:vStyle}[view]();
   const y=window.scrollY;
   document.getElementById("app").innerHTML=v;
-  document.getElementById("nav").innerHTML=ME&&confirmed&&status==="ready"?[["salle","Salle"],["picks","Pronos"],["live","Direct"],["games","Pubs"],["miss","Miss"]]
+  document.getElementById("nav").innerHTML=ME&&confirmed&&status==="ready"?[["salle","Salle"],["picks","Pronos"],["live","Direct"],["games","Pubs"],["miss","Miss"],["style","Style"]]
     .map(([k,l])=>`<button class="${k===view?"on":""}" data-act="nav" data-v="${k}">${l}</button>`).join(""):"";
   document.querySelector("nav").style.display=document.getElementById("nav").innerHTML?"":"none";
   window.scrollTo(0,y);
@@ -434,7 +576,60 @@ document.addEventListener("input",e=>{
   cq=e.target.value.trim().toLowerCase();
   document.querySelectorAll(".cc").forEach(el=>{el.hidden=!!cq&&!el.dataset.q.includes(cq)});
 });
+document.addEventListener("change",e=>{
+  const field=e.target,action=field.dataset.act;
+  if(!action||!ME)return;
+  if(action==="rating"){
+    ME.ratings=ME.ratings||{};
+    if(field.value)ME.ratings[field.dataset.id]=Number(field.value);else delete ME.ratings[field.dataset.id];
+    saveMe();render();return;
+  }
+  if(action==="look"){
+    ME.look=ME.look||{...LOOK_DEFAULT};
+    ME.look[field.dataset.key]=field.value;
+    saveMe();render();return;
+  }
+  if(action==="betId"||action==="betStake"){
+    if(ROOM.locked)return toast("Les mises sont verrouillées.");
+    ME.bet=ME.bet||{id:"",stake:1};
+    if(action==="betId")ME.bet.id=field.value;
+    else ME.bet.stake=Math.max(1,Math.min(5,Number(field.value)||1));
+    saveMe();render();
+  }
+});
 document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement||document.activeElement.tagName!=="INPUT")render()},120));
+async function shareBoard(){
+  const rows=leaderboardRows(),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  if(!ctx)return toast("Impossible de créer l'image sur cet appareil.");
+  const width=960,rowHeight=86,header=190,footer=ROOM.gageResult?100:38;
+  canvas.width=width;canvas.height=header+Math.max(rows.length,1)*rowHeight+footer;
+  ctx.fillStyle="#f5f4f9";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#1b1633";ctx.font="bold 42px Georgia";ctx.fillText("Pronos Miss France 2027",40,62);
+  ctx.fillStyle="#675f86";ctx.font="22px Arial";ctx.fillText("Classement de la salle · "+rows.length+" joueur"+(rows.length===1?"":"s"),42,105);
+  rows.forEach((r,i)=>{
+    const y=header+i*rowHeight;
+    ctx.fillStyle=i===0?"#f1e7cc":"#ffffff";ctx.beginPath();ctx.roundRect(32,y,width-64,70,12);ctx.fill();
+    ctx.fillStyle="#9a7424";ctx.font="bold 30px Georgia";ctx.fillText(String(i+1),52,y+45);
+    ctx.fillStyle="#1b1633";ctx.font="bold 23px Arial";ctx.fillText(String(r.p.name).slice(0,28),110,y+31);
+    ctx.fillStyle="#675f86";ctx.font="16px Arial";ctx.fillText(`Pronos ${r.a} · Repêchage ${r.repick} · Quiz ${r.q} · Bingo ${r.b} · Pari ${r.bet>0?"+":""}${r.bet}`,110,y+55);
+    ctx.fillStyle="#8c1d40";ctx.font="bold 30px Georgia";ctx.textAlign="right";ctx.fillText(`${r.total} pts`,width-55,y+44);ctx.textAlign="left";
+  });
+  if(ROOM.gageResult){
+    const y=header+rows.length*rowHeight+10;
+    ctx.fillStyle="#1b1633";ctx.font="bold 19px Arial";ctx.fillText(`${ROOM.gageResult.name} : ${ROOM.gageResult.gage}`,42,y+24);
+  }
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)return toast("La création de l'image a échoué.");
+  const file=new File([blob],"pronos-miss-france-2027.png",{type:"image/png"});
+  const text="Classement des pronostics Miss France 2027 !";
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"Pronos Miss France 2027",text});return}
+    catch(error){if(error.name==="AbortError")return;toast("Le partage direct a échoué ; l'image va être téléchargée.")}
+  }
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("Image téléchargée. Tu peux la joindre dans WhatsApp.");
+}
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
   const a=b.dataset.act,sc=b.dataset.scope;
@@ -442,9 +637,34 @@ document.addEventListener("click",e=>{
   if(a==="copy"){const u=document.getElementById("lnk").value;
     (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Lien copié")).catch(()=>{const i=document.getElementById("lnk");i.focus();i.select();toast("Sélectionne le lien et copie-le")});return}
   if(a==="share"){navigator.share({title:"Pronos Miss France",url:document.getElementById("lnk").value}).catch(()=>{});return}
+  if(a==="shareBoard"){shareBoard();return}
   if(a==="nav"){view=b.dataset.v;window.scrollTo(0,0);return render()}
   if(a==="game"){game=b.dataset.g;return render()}
-  const persist=()=>{sc==="r"?saveRoom():saveMe();render()};
+  const persist=()=>{
+    if(sc==="r"){
+      if(ROOM.gageResult&&ROOM.gageResult.resultKey!==JSON.stringify(ROOM.results.top5))ROOM.gageResult=null;
+      saveRoom();
+    }else saveMe();
+    render();
+  };
+  if(a==="saveGages"){
+    const field=document.getElementById("gages");
+    ROOM.gages=field.value.split(/\r?\n/).map(x=>x.trim().slice(0,120)).filter(Boolean).slice(0,20);
+    saveRoom();field.blur();toast("Liste des gages enregistrée.");render();return;
+  }
+  if(a==="drawGage"){
+    const gages=(ROOM.gages||[]).filter(Boolean),rows=leaderboardRows();
+    if(ROOM.results.top5.length<5)return toast("Saisis d'abord le top 5 final.");
+    if(!gages.length)return toast("Ajoute au moins un gage à la liste.");
+    if(!rows.length)return toast("Il faut au moins un joueur pour tirer un gage.");
+    const loser=rows[rows.length-1],gage=gages[Math.floor(Math.random()*gages.length)];
+    ROOM.gageResult={id:loser.id,name:loser.p.name,gage,resultKey:JSON.stringify(ROOM.results.top5),ts:Date.now()};
+    saveRoom();return render();
+  }
+  if(a==="react"){
+    if(Date.now()-lastReactionAt<500)return;
+    lastReactionAt=Date.now();pub({t:"e",id:uid,name:ME.name,emoji:b.dataset.emoji,ts:Date.now()});return;
+  }
   if(a==="lockroom"){ROOM.locked=!ROOM.locked;saveRoom();return render()}
   if(a==="t12"){const t=T(sc),id=b.dataset.id,i=t.top12.indexOf(id);
     if(i>=0){t.top12.splice(i,1);t.top5=t.top5.filter(x=>x!==id)}
@@ -452,6 +672,8 @@ document.addEventListener("click",e=>{
     return persist()}
   if(a==="add5"){const t=T(sc);if(t.top5.length<5){t.top5.push(b.dataset.id);persist()}return}
   if(a==="rm5"){T(sc).top5.splice(+b.dataset.i,1);return persist()}
+  if(a==="addrepick"){ME.repick=ME.repick||[];if(ME.repick.length<5)ME.repick.push(b.dataset.id);saveMe();return render()}
+  if(a==="rmrepick"){ME.repick.splice(+b.dataset.i,1);saveMe();return render()}
   if(a==="bn"){const t=T(sc),k=b.dataset.k,v=b.dataset.v==="1";
     if(t.bonus[k]===v)delete t.bonus[k];else t.bonus[k]=v;return persist()}
   if(a==="mark"){const i=+b.dataset.i,s=new Set(ME.marks||[]);s.has(i)?s.delete(i):s.add(i);ME.marks=[...s];saveMe();return render()}
