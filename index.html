@@ -124,8 +124,21 @@ nav button.on{background:var(--gold-soft);color:var(--accent)}
 select,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
 textarea{width:100%;min-height:84px;resize:vertical}
 .score-average{font-weight:600;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
-.atelier{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
-.avatar{display:grid;place-items:center;gap:2px;min-height:190px;background:var(--gold-soft);border-radius:16px;padding:12px}
+.atelier{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:start}
+.avatar{position:relative;min-height:250px;background:var(--gold-soft);border-radius:16px;padding:8px;overflow:hidden}
+.avatar-photo{display:block;width:100%;height:220px;object-fit:cover;border-radius:11px;background:#ddd;filter:saturate(.9)}
+.avatar-name{position:absolute;left:12px;right:12px;bottom:10px;background:rgba(27,22,51,.82);color:#fff;border-radius:8px;padding:5px 8px;text-align:center;font-weight:600}
+.dress-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:4px 0 10px}
+.dress-choice{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:5px;text-align:left;overflow:hidden}
+.dress-choice.on{border-color:var(--accent);background:var(--gold-soft)}
+.dress-choice img{display:block;width:100%;height:94px;object-fit:cover;border-radius:7px;background:#ddd}
+.dress-choice span{display:block;font-size:12px;font-weight:600;margin-top:5px;text-align:center}
+.skin-swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.skin-swatch{width:34px;height:34px;border:2px solid var(--line);border-radius:50%;padding:0}
+.skin-swatch.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
+.hair-preview,.shoe-preview{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--card)}
+.hair-preview::before{content:"";width:32px;height:32px;border-radius:50%;border:8px solid var(--muted);border-left-color:transparent;border-right-color:transparent}
+.shoe-preview::before{content:"";width:38px;height:18px;border-radius:70% 20% 20% 20%;border:2px solid var(--gold);transform:rotate(-8deg)}
 .avatar .hair{font-size:34px;line-height:1}
 .avatar .face{font-size:52px;line-height:1}
 .dress-shape{width:72px;height:76px;background:var(--robe);clip-path:polygon(35% 0,65% 0,72% 42%,100% 100%,0 100%,28% 42%);filter:drop-shadow(0 3px 3px #0002)}
@@ -139,7 +152,7 @@ textarea{width:100%;min-height:84px;resize:vertical}
 .style-controls select{width:100%;margin-top:3px}
 .rage{display:inline-block;background:var(--gold-soft);border:1px solid var(--gold);border-radius:999px;padding:4px 9px;font-size:12px}
 .share-canvas{position:fixed;left:-9999px;top:0}
-@media(max-width:420px){.atelier{grid-template-columns:110px minmax(0,1fr)}.avatar{min-height:160px;padding:8px}.avatar .face{font-size:42px}.dress-shape{width:58px;height:62px}.jury-row{grid-template-columns:minmax(0,1fr) 80px 55px;padding:7px}}
+@media(max-width:420px){.atelier{grid-template-columns:130px minmax(0,1fr)}.avatar{min-height:205px;padding:6px}.avatar-photo{height:170px}.dress-choice img{height:82px}.jury-row{grid-template-columns:minmax(0,1fr) 80px 55px;padding:7px}}
 @media (prefers-reduced-motion:no-preference){.cand,.chip,.btn,.bc,.opt{transition:background .15s,border-color .15s}}
 </style>
 </head>
@@ -203,10 +216,15 @@ const PTS={t12:1,t5:2,exact:3,winner:5,bonus:2,repick:1,repickExact:1,repickWinn
 const BINGOPTS=[5,3,1];
 const REACTIONS=["🔥","😭","👑","😬"];
 const GAGE_DEFAULTS=["10 minutes de papouilles, avec l'accord de la personne concernée"];
-const LOOK_DEFAULT={skin:"👩🏻",hair:"curly",dress:"gala",color:"#8c1d40",shoes:"👠"};
-const DRESSES=[["gala","Robe de gala"],["mermaid","Robe sirène"],["satin","Robe satinée"],["princess","Robe princesse"]];
-const HAIR=[["curly","🦱","Bouclés"],["waves","〰️","Ondulés"],["blonde","💇🏼‍♀️","Blonds"],["updo","👸🏻","Chignon"]];
-const SKINS=["👩🏻","👩🏼","👩🏽","👩🏾","👩🏿"];
+const LOOK_DEFAULT={skin:"#c99068",hair:"curly",dress:"gala",color:"#8c1d40",shoes:"Escarpins"};
+const DRESSES=[
+ ["gala","Robe rouge gala","https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=82"],
+ ["mermaid","Robe sirène","https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=82"],
+ ["satin","Robe satinée","https://images.unsplash.com/photo-1568252542512-9fe8fe9c87bb?auto=format&fit=crop&w=700&q=82"],
+ ["princess","Robe princesse","https://images.unsplash.com/photo-1566479179817-c0fab43d3b5e?auto=format&fit=crop&w=700&q=82"]
+];
+const HAIR=[["curly","Bouclés"],["waves","Ondulés"],["blonde","Lisses blonds"],["updo","Chignon"]];
+const SKINS=["#f1c7a5","#dca77c","#c99068","#a66a45","#70422d"];
 const COLORS=[["#8c1d40","Bordeaux"],["#153e75","Bleu royal"],["#16836e","Émeraude"],["#d4af37","Or"],["#6d438b","Violet"],["#101014","Noir"]];
 const BINGO=["Larmes de joie","Blague de JP","Robe à strass","« Rêve d'enfant »","Nom de région raté","Faux pas sur scène","« Ma famille »","« Paix dans le monde »",
  "Outre-mer dans le top 5","« Ma belle région »","Pluie de confettis","Défilé maillot de bain","Tableau mode d'époque","Message Miss sortante","Cause, engagement","Évelyne Dhéliat parle",
@@ -517,18 +535,23 @@ function vStyle(){
   const safeColor=COLORS.some(([color])=>color===look.color)?look.color:LOOK_DEFAULT.color;
   const hair=HAIR.find(([key])=>key===look.hair)||HAIR[0];
   const dress=DRESSES.find(([key])=>key===look.dress)||DRESSES[0];
-  const skin=SKINS.includes(look.skin)?look.skin:SKINS[0];
-  const shoes=["👠","👡","🥿"].includes(look.shoes)?look.shoes:"👠";
-  return `${banner()}<h2>Crée ta Miss</h2><p class="hint">Compose ton avatar : choisis sa robe, sa couleur, ses chaussures, sa coiffure et son teint. Ton look est enregistré dans la salle.</p>
+  const skin=SKINS.includes(look.skin)?look.skin:SKINS[2];
+  const shoes=["Escarpins","Sandales","Ballerines"].includes(look.shoes)?look.shoes:"Escarpins";
+  const dressChoices=DRESSES.map(([key,label,url])=>`<button class="dress-choice ${dress[0]===key?"on":""}" data-act="dressChoice" data-key="${key}" aria-label="${esc(label)}">
+      <img src="${url}" alt="${esc(label)}" loading="lazy"><span>${esc(label)}</span></button>`).join("");
+  const skinChoices=SKINS.map((color,i)=>`<button class="skin-swatch ${skin===color?"on":""}" style="background:${color}" data-act="look" data-key="skin" data-value="${color}" aria-label="Teint ${i+1}"></button>`).join("");
+  return `${banner()}<h2>Crée ta Miss</h2><p class="hint">Choisis une vraie photo de robe, puis ajuste sa couleur, son teint, ses coiffures et ses chaussures. Ton look est enregistré dans la salle.</p>
     <div class="card atelier"><div class="avatar" aria-label="Aperçu de ta Miss">
-      <div class="hair" aria-label="${hair[2]}">${hair[1]}</div><div class="face">${skin}</div><div class="dress-shape ${dress[0]}" style="--robe:${safeColor}" title="${dress[1]} · ${COLORS.find(([color])=>color===safeColor)?.[1]}"></div>
-      <div class="shoe">${shoes}</div><span class="sub">${esc(ME.name)}</span></div>
+      <img class="avatar-photo" src="${dress[2]}" alt="${esc(dress[1])}" style="border:5px solid ${safeColor};box-shadow:inset 0 0 0 1000px ${skin}22">
+      <span class="avatar-name">${esc(ME.name)} · ${esc(shoes)} · ${esc(hair[1])}</span></div>
       <div class="style-controls">
-       <label>Coiffure<select data-act="look" data-key="hair">${HAIR.map(([key,emoji,label])=>`<option value="${key}" ${look.hair===key?"selected":""}>${emoji} ${label}</option>`).join("")}</select></label>
-       <label>Teint<select data-act="look" data-key="skin">${SKINS.map((emoji,i)=>`<option value="${emoji}" ${skin===emoji?"selected":""}>${emoji} ${["Clair","Clair moyen","Moyen","Foncé moyen","Foncé"][i]}</option>`).join("")}</select></label>
-       <label>Robe<select data-act="look" data-key="dress">${DRESSES.map(([key,label])=>`<option value="${key}" ${dress[0]===key?"selected":""}>${label}</option>`).join("")}</select></label>
+       <label>Robe
+        <div class="dress-gallery">${dressChoices}</div>
+       </label>
        <label>Couleur<select data-act="look" data-key="color">${COLORS.map(([color,label])=>`<option value="${color}" ${safeColor===color?"selected":""}>${label}</option>`).join("")}</select></label>
-       <label>Chaussures<select data-act="look" data-key="shoes">${[["👠","Escarpins"],["👡","Sandales"],["🥿","Ballerines"]].map(([emoji,label])=>`<option value="${emoji}" ${shoes===emoji?"selected":""}>${emoji} ${label}</option>`).join("")}</select></label>
+       <label>Teint<div class="skin-swatches">${skinChoices}</div></label>
+       <label>Coiffure<div class="hair-preview"><select data-act="look" data-key="hair">${HAIR.map(([key,label])=>`<option value="${key}" ${hair[0]===key?"selected":""}>${label}</option>`).join("")}</select></div></label>
+       <label>Chaussures<div class="shoe-preview"><select data-act="look" data-key="shoes">${["Escarpins","Sandales","Ballerines"].map(label=>`<option value="${label}" ${shoes===label?"selected":""}>${label}</option>`).join("")}</select></div></label>
       </div></div>`;
 }
 function vMiss(){
@@ -633,6 +656,16 @@ async function shareBoard(){
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
   const a=b.dataset.act,sc=b.dataset.scope;
+  if(a==="dressChoice"){
+    ME.look=ME.look||{...LOOK_DEFAULT};
+    ME.look.dress=b.dataset.key;
+    saveMe();return render();
+  }
+  if(a==="look"){
+    ME.look=ME.look||{...LOOK_DEFAULT};
+    ME.look[b.dataset.key]=b.dataset.value;
+    saveMe();return render();
+  }
   if(a==="create"){CODE=Math.random().toString(36).slice(2,8);location.hash=CODE;connect();return}
   if(a==="copy"){const u=document.getElementById("lnk").value;
     (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Lien copié")).catch(()=>{const i=document.getElementById("lnk");i.focus();i.select();toast("Sélectionne le lien et copie-le")});return}
